@@ -1,4 +1,4 @@
-This page shows how to integrate Firebase into the seed.
+This page shows how to integrate Firebase into the seed. Huge thank you to [Scott Lowe](https://twitter.com/scott_d_lowe).
 
 There's a [plugin](https://github.com/EddyVerbruggen/nativescript-plugin-firebase) for adding firebase to nativescript, but it doesn't have the same API as the web SDK. To accomodate this, we create one service for each platform (web and native), then swap the implementation during setup, depending on the platform.
 
