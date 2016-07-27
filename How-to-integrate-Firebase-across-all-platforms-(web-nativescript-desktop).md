@@ -48,6 +48,7 @@ Open your Firebase project at the [Google console](https://console.firebase.goog
 ## Setup firebase for web/desktop
 1. From the root of the seed (not the nativescript folder) run `npm install firebase --save`
 2. Update project config (`./tools/config/project.config.ts`) to add dependency for desktop support:
+
   ```
     ...
     this.NPM_DEPENDENCIES = seedDependencies.concat(additional_deps);
