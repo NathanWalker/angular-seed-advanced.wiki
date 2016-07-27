@@ -60,7 +60,7 @@ Open your Firebase project at the [Google console](https://console.firebase.goog
     this.SYSTEM_BUILDER_CONFIG.paths['firebase'] = `node_modules/firebase/firebase.js`;
   ```
 
-We will be using `your.framework` folder as an example here.
+We will be using `your-framework` folder as an example here.
 
 ## Add OpaqueToken to abstract underlying firebase dependency
 
