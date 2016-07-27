@@ -64,7 +64,7 @@ We will be using `your.framework` folder as an example here.
 
 ## Add OpaqueToken to abstract underlying firebase dependency
 
-1. `src/client/app/frameworks/your.framework/index.ts` to contain the token
+1. `src/client/app/frameworks/your-framework/index.ts` to contain the token
 
   ```
   import {OpaqueToken} from '@angular/core';
@@ -75,7 +75,7 @@ We will be using `your.framework` folder as an example here.
 2. Create `NSDatabaseService` in `./nativescript/app/shared/core/services/database.service.ts`:
   ```
   import {Injectable, Inject} from '@angular/core';
-  import {FIREBASE} from '../../../app/frameworks/your.framework/index'
+  import {FIREBASE} from '../../../app/frameworks/your-framework/index'
 
   @Injectable()
   export class NSDatabaseService {
@@ -116,11 +116,11 @@ We will be using `your.framework` folder as an example here.
 export * from './services/database.service';
 ```
 
-3. Create `DatabaseService` in `./src/client/app/frameworks/your.framework/services/database.service.ts`:
+3. Create `DatabaseService` in `./src/client/app/frameworks/your-framework/services/database.service.ts`:
 
   ```
   import {Injectable, Inject} from '@angular/core';
-  import {FIREBASE} from '../../your.framework/index';
+  import {FIREBASE} from '../../your-framework/index';
 
   @Injectable()
   export class DatabaseService {
@@ -152,7 +152,7 @@ export * from './services/database.service';
   }
   ```
 
-4. Modify `./src/client/app/frameworks/your.framework/index.ts` to export your new service:
+4. Modify `./src/client/app/frameworks/your-framework/index.ts` to export your new service:
 
 ```
 export * from './services/database.service';
@@ -162,14 +162,14 @@ export * from './services/database.service';
   ```
   ...
   // config
-  import {CoreConfigService, WindowService, HttpService, DatabaseService} from './app/frameworks/core.framework/index';
-  import {FIREBASE} from './app/frameworks/your.framework/index';
+  import {Config, WindowService, HttpService, DatabaseService} from './app/frameworks/core/index';
+  import {FIREBASE} from './app/frameworks/your-framework/index';
   CoreConfigService.PLATFORM_TARGET = CoreConfigService.PLATFORMS.MOBILE_NATIVE;
   CoreConfigService.DEBUG.LEVEL_4 = true;
   CoreConfigService.ROUTER_DIRECTIVES = NS_ROUTER_DIRECTIVES;
 
   // app
-  import {NS_APP_PROVIDERS} from './shared/nativescript.framework/index';
+  import {NS_APP_PROVIDERS} from './shared/nativescript/index';
   import {NSAppComponent} from './pages/app/app.component';
   import {WindowNative, ModalNative, NSHttpService, NSDatabaseService} from './shared/core/index';
     
@@ -198,16 +198,16 @@ export * from './services/database.service';
   ```
   ...
   // config
-  import {CoreConfigService, DatabaseService} from './app/frameworks/core.framework/index';
-  import {FIREBASE} from './app/frameworks/your.framework/index';
+  import {Config, DatabaseService} from './app/frameworks/core/index';
+  import {FIREBASE} from './app/frameworks/your-framework/index';
   CoreConfigService.PLATFORM_TARGET = CoreConfigService.PLATFORMS.WEB;
   CoreConfigService.DEBUG.LEVEL_4 = true;
 
   // app
-  import {WindowService, ConsoleService, CORE_PROVIDERS} from './app/frameworks/core.framework/index';
-  import {ANALYTICS_PROVIDERS} from './app/frameworks/analytics.framework/index';
-  import {MultilingualService} from './app/frameworks/i18n.framework/index';
-  import {APP_PROVIDERS, AppConfigService} from './app/frameworks/app.framework/index';
+  import {WindowService, ConsoleService, CORE_PROVIDERS} from './app/frameworks/core/index';
+  import {ANALYTICS_PROVIDERS} from './app/frameworks/analytics/index';
+  import {MultilingualService} from './app/frameworks/i18n/index';
+  import {APP_PROVIDERS, AppConfigService} from './app/frameworks/app/index';
   import {AppComponent} from './app/components/app/app.component';
   // custom i18n language support
   MultilingualService.SUPPORTED_LANGUAGES = AppConfigService.SUPPORTED_LANGUAGES;
@@ -245,9 +245,9 @@ Example with the home component, `./src/client/app/components/home/home.componen
   import {Store} from '@ngrx/store';
 
   // app
-  import {FormComponent} from '../../frameworks/core.framework/index';
-  import {NameListService} from '../../frameworks/app.framework/index';
-  import {DatabaseService} from '../../frameworks/core.framework/services/database.service';
+  import {FormComponent} from '../../frameworks/core/index';
+  import {NameListService} from '../../frameworks/app/index';
+  import {DatabaseService} from '../../frameworks/core/services/database.service';
 
   @FormComponent({
     moduleId: module.id,
