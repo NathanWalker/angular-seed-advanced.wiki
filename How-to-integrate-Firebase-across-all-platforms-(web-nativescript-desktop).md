@@ -74,7 +74,7 @@ We will be using `your-framework` folder as an example here.
 
 2. Create `NSDatabaseService` in `./nativescript/app/shared/core/services/database.service.ts`:
   ```
-  import {Injectable, Inject} from '@angular/core';
+  import {Injectable, Inject, NgZone} from '@angular/core';
   import {FIREBASE} from '../../../app/frameworks/your-framework/index'
 
   @Injectable()
@@ -82,7 +82,7 @@ We will be using `your-framework` folder as an example here.
     private database:any;
     private onSync:Function;
     private userID:string;
-    constructor(@Inject(FIREBASE) firebase:any) {
+    constructor(@Inject(FIREBASE) firebase:any, private ngZone: NgZone) {
       console.log('Constructing NSDatabaseService');
       this.database = firebase;
       this.database.init({
@@ -95,15 +95,20 @@ We will be using `your-framework` folder as an example here.
     }
 
     sync(path: string, onValueReceived: Function):void {
-      this.onSync = (result:any) => onValueReceived(result.value);
-      this.database.addValueEventListener(this.onSync, path);
+      this.database.addValueEventListener((result:any) => {
+        this.ngZone.run(() => {
+          onValueReceived(result.value);
+        });
+      }, path);
     }
 
     addChild(path:string, data:any, callback?:Function):void {
-      this.database.push(path, data).then(function (result:any) {
+      this.database.push(path, data).then((result:any) => {
         console.log('created key: ' + result.key);
         if (callback) {
-          callback(result.key)
+          this.ngZone.run(() => {
+            callback(result.key);
+          });
         }
       });
     }
@@ -119,7 +124,7 @@ export * from './services/database.service';
 3. Create `DatabaseService` in `./src/client/app/frameworks/your-framework/services/database.service.ts`:
 
   ```
-  import {Injectable, Inject} from '@angular/core';
+  import {Injectable, Inject, NgZone} from '@angular/core';
   import {FIREBASE} from '../../your-framework/index';
 
   @Injectable()
@@ -127,7 +132,7 @@ export * from './services/database.service';
     private database:any;
     private onSync:Function;
     private userID:string;
-    constructor(@Inject(FIREBASE) firebase:any) {
+    constructor(@Inject(FIREBASE) firebase:any, private ngZone: NgZone) {
       console.log('Constructing DatabaseService');
       // Initialize Firebase
       var config = {
@@ -138,14 +143,19 @@ export * from './services/database.service';
     }
 
     sync(path: string, onValueReceived: Function):void {
-      this.onSync = (snapshot:any) => onValueReceived(snapshot.val());
-      this.database.ref(path).on('value', this.onSync);
+      this.database.ref(path).on('value', (snapshot:any) => {
+        this.ngZone.run(() => {
+          onValueReceived(snapshot.val());
+        });
+      });
     }
 
     addChild(path: string, data:any, callback?:Function):void {
       this.database.ref(path).push(data, (err:any) => {
         if (callback && !err) {
-          callback();
+          this.ngZone.run(() => {
+            callback();
+          });
         }
       });
     }
