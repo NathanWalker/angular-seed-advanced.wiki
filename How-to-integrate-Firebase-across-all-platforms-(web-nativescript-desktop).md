@@ -168,81 +168,45 @@ export * from './services/database.service';
 export * from './services/database.service';
 ```
 
-5. Configure `./nativescript/app/app.ts` to use `NSDatabaseService` on native
+5. Configure `./nativescript/app/native.module.ts` to use `NSDatabaseService`:
   ```
   ...
-  // config
-  import {Config, WindowService, HttpService, DatabaseService} from './app/frameworks/core/index';
   import {FIREBASE} from './app/frameworks/your-framework/index';
-  CoreConfigService.PLATFORM_TARGET = CoreConfigService.PLATFORMS.MOBILE_NATIVE;
-  CoreConfigService.DEBUG.LEVEL_4 = true;
-  CoreConfigService.ROUTER_DIRECTIVES = NS_ROUTER_DIRECTIVES;
-
-  // app
-  import {NS_APP_PROVIDERS} from './shared/nativescript/index';
-  import {NSAppComponent} from './pages/app/app.component';
-  import {WindowNative, ModalNative, NSHttpService, NSDatabaseService} from './shared/core/index';
-    
-  // Uncomment when ready to publish to App Stores:
-  // enableProdMode();
-
   var firebase = require('nativescript-plugin-firebase');
 
-  nativeScriptBootstrap(NSAppComponent, [
-    provide(WindowService, { useClass: WindowNative }),
-    ModalNative,
-    provide(HttpService, { useClass: NSHttpService }),
-    provide(FIREBASE, { useValue: firebase }),
-    provide(DatabaseService, { useClass: NSDatabaseService }),
-    NS_ROUTER_PROVIDERS,
-    provide(TranslateLoader, {
-      useFactory: () => {
-        return new TNSTranslateLoader('assets/i18n');
-      }
-    }),
-    NS_APP_PROVIDERS
+  @NgModule({
+    // other imports, etc.
+    providers: [
+      NS_ANALYTICS_PROVIDERS,
+      { provide: RouterExtensions, useClass: TNSRouterExtensions }
+      { provide: FIREBASE, useFactory: () => { return firebase; } }
+    ],
+    bootstrap: [NSAppComponent]  
   ]);
   ```
 
-6. Configure `./src/client/main.web.ts` to use `DatabaseService` on web/desktop
+6. Configure `./src/client/web.module.ts` to use `DatabaseService`:
   ```
   ...
-  // config
-  import {Config, DatabaseService} from './app/frameworks/core/index';
   import {FIREBASE} from './app/frameworks/your-framework/index';
-  CoreConfigService.PLATFORM_TARGET = CoreConfigService.PLATFORMS.WEB;
-  CoreConfigService.DEBUG.LEVEL_4 = true;
 
-  // app
-  import {WindowService, ConsoleService, CORE_PROVIDERS} from './app/frameworks/core/index';
-  import {ANALYTICS_PROVIDERS} from './app/frameworks/analytics/index';
-  import {MultilingualService} from './app/frameworks/i18n/index';
-  import {APP_PROVIDERS, AppConfigService} from './app/frameworks/app/index';
-  import {AppComponent} from './app/components/app/app.component';
-  // custom i18n language support
-  MultilingualService.SUPPORTED_LANGUAGES = AppConfigService.SUPPORTED_LANGUAGES;
+  var firebasePlugin = require('firebase');
 
-  var firebase = require('firebase');
-
-  const ENV_PROVIDERS: Array<any> = [];
-  if ('<%= ENV %>' === 'prod' || '<%= TARGET_DESKTOP_BUILD %>' === 'true') {
-    enableProdMode();
-  } else {
-    ENV_PROVIDERS.push(ELEMENT_PROBE_PROVIDERS);
-  } 
-
-  let BOOTSTRAP_PROVIDERS: any[] = [
-    ENV_PROVIDERS,
-    provide(FIREBASE, { useValue: firebase }),
-    provide(APP_BASE_HREF, { useValue: '<%= APP_BASE %>' }),
-    provide(WindowService, { useValue: window }),
-    provide(ConsoleService, { useValue: console }),
-    CORE_PROVIDERS,
-    ANALYTICS_PROVIDERS,
-    APP_PROVIDERS,
-    DatabaseService
-  ];
-  ...
+  @NgModule({
+    // other imports, etc.
+    providers: [
+      {
+        provide: APP_BASE_HREF,
+        useValue: '<%= APP_BASE %>'
+      },
+      { 
+        provide: FIREBASE, useFactory: () => {
+          return firebasePlugin.firebase;
+        }
+      }
+  ],
+  bootstrap: [AppComponent]
+})
   ```
 
 ## Using the DatabaseService
