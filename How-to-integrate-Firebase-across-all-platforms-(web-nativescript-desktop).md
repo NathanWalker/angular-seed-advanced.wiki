@@ -50,21 +50,20 @@ Open your Firebase project at the [Google console](https://console.firebase.goog
 2. Update project config (`./tools/config/project.config.ts`) to add dependency for web support:
 
   ```
-    this.APP_ASSETS = [
-      ...this.APP_ASSETS,
-      // {src: `${this.APP_SRC}/your-path-to-lib/libs/jquery-ui.js`, inject: true, vendor: false}
-      // {src: `${this.CSS_SRC}/path-to-lib/test-lib.css`, inject: true, vendor: false},
-    ];  // don't add this, it's already there, just showing where to add the next 2 lines
-
-    this.SYSTEM_CONFIG.paths['firebase'] = `${this.APP_BASE}node_modules/firebase/firebase`;
-    this.SYSTEM_BUILDER_CONFIG.paths['firebase'] = `node_modules/firebase/firebase.js`;
+    let additionalPackages: ExtendPackages[] = [{
+      name: 'firebase',
+      // Path to the package's bundle
+      path: 'node_modules/firebase/firebase.js'
+    }];
+    
+    this.addPackagesBundles(additionalPackages);
   ```
 
-We will be using `your-framework` folder as an example here.
+We will be using `your-folder` folder as an example here.
 
 ## Add OpaqueToken to abstract underlying firebase dependency
 
-1. `src/client/app/frameworks/your-framework/index.ts` to contain the token
+1. `src/client/app/share/your-folder/index.ts` to contain the token
 
   ```
   import {OpaqueToken} from '@angular/core';
@@ -72,10 +71,10 @@ We will be using `your-framework` folder as an example here.
   export const FIREBASE: OpaqueToken = new OpaqueToken('firebase');
   ```
 
-2. Create `NSDatabaseService` in `./nativescript/app/shared/core/services/database.service.ts`:
+2. Create `NSDatabaseService` in `./nativescript/src/mobile/core/services/database.service.ts`:
   ```
   import {Injectable, Inject, NgZone} from '@angular/core';
-  import {FIREBASE} from '../../../app/frameworks/your-framework/index'
+  import {FIREBASE} from '../../../app/shared/your-folder/index'
 
   @Injectable()
   export class NSDatabaseService {
@@ -115,17 +114,17 @@ We will be using `your-framework` folder as an example here.
   }
   ```
 
-3. Add a line to `./nativescript/app/shared/core/index.ts` to export your new service:
+3. Add a line to `./nativescript/src/mobile/core/index.ts` to export your new service:
 
 ```
 export * from './services/database.service';
 ```
 
-3. Create `DatabaseService` in `./src/client/app/frameworks/your-framework/services/database.service.ts`:
+3. Create `DatabaseService` in `./src/client/app/shared/your-folder/services/database.service.ts`:
 
   ```
   import {Injectable, Inject, NgZone} from '@angular/core';
-  import {FIREBASE} from '../../your-framework/index';
+  import {FIREBASE} from '../../your-folder/index';
 
   @Injectable()
   export class DatabaseService {
@@ -162,24 +161,28 @@ export * from './services/database.service';
   }
   ```
 
-4. Modify `./src/client/app/frameworks/your-framework/index.ts` to export your new service:
+4. Modify `./src/client/app/shared/your-folder/index.ts` to export your new service:
 
 ```
 export * from './services/database.service';
 ```
 
-5. Configure `./nativescript/app/native.module.ts` to use `NSDatabaseService`:
+5. Configure `./nativescript/src/native.module.ts` to use `NSDatabaseService`:
   ```
   ...
-  import {FIREBASE} from './app/frameworks/your-framework/index';
+  import {FIREBASE} from './app/shared/your-folder/index';
   var firebase = require('nativescript-plugin-firebase');
+
+  export function firebaseFactory() {
+    return firebase;
+  }
 
   @NgModule({
     // other imports, etc.
     providers: [
       NS_ANALYTICS_PROVIDERS,
       { provide: RouterExtensions, useClass: TNSRouterExtensions }
-      { provide: FIREBASE, useFactory: () => { return firebase; } }
+      { provide: FIREBASE, useFactory: (firebaseFactory) }
     ],
     bootstrap: [NSAppComponent]  
   ]);
@@ -188,9 +191,13 @@ export * from './services/database.service';
 6. Configure `./src/client/web.module.ts` to use `DatabaseService`:
   ```
   ...
-  import {FIREBASE} from './app/frameworks/your-framework/index';
+  import {FIREBASE} from './app/shared/your-folder/index';
 
   var firebasePlugin = require('firebase');
+
+  export function firebaseFactory() {
+    return firebasePlugin.firebase;
+  }
 
   @NgModule({
     // other imports, etc.
@@ -200,9 +207,7 @@ export * from './services/database.service';
         useValue: '<%= APP_BASE %>'
       },
       { 
-        provide: FIREBASE, useFactory: () => {
-          return firebasePlugin.firebase;
-        }
+        provide: FIREBASE, useFactory: (firebaseFactory)
       }
   ],
   bootstrap: [AppComponent]
@@ -219,11 +224,10 @@ Example with the home component, `./src/client/app/components/home/home.componen
   import {Store} from '@ngrx/store';
 
   // app
-  import {FormComponent} from '../../frameworks/core/index';
-  import {NameListService} from '../../frameworks/app/index';
-  import {DatabaseService} from '../../frameworks/core/services/database.service';
+  import {NameListService} from '../../shared/app/index';
+  import {DatabaseService} from '../../shared/core/services/database.service';
 
-  @FormComponent({
+  @Component({
     moduleId: module.id,
     selector: 'sd-home',
     templateUrl: 'home.component.html',
