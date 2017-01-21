@@ -63,7 +63,7 @@ We will be using `your-folder` folder as an example here.
 
 ## Add OpaqueToken to abstract underlying firebase dependency
 
-1. `src/client/app/share/your-folder/index.ts` to contain the token
+1. `src/client/app/shared/your-folder/index.ts` to contain the token
 
   ```
   import {OpaqueToken} from '@angular/core';
