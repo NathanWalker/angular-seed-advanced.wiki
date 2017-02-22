@@ -1,18 +1,19 @@
 ```
-//Define an Interface (will ensure web/ns classes implement similar behaviour), in angular-seed-advanced-master\src\client\app\shared\core\interfaces\iuiservice.ts
+// Define an Interface (will ensure web/ns classes implement similar behavior)...
+// ie, \src\client\app\shared\core\interfaces\iuiservice.ts
 export interface IUIService {
   alert(message: string);
 
 }
 
-
-
-//Define shared class, in angular-seed-advanced-master\src\client\app\shared\core\services\uiservice.ts
+// Define shared class...
+// ie, \src\client\app\shared\core\services\uiservice.ts
 export class UIService implements IUIService{
   alert(message: string) {};
 }
 
-//Define NativeScript Specific Implementation in, angular-seed-advanced-master\nativescript\src\mobile\core\services\native-uiservice.ts
+// Define NativeScript Specific Implementation in...
+// ie, \nativescript\src\mobile\core\services\native-uiservice.ts
 import * as dialogsModule from "ui/dialogs";
 export class NativeUIService implements IUIService {
   public alert(message: string) {
@@ -25,7 +26,8 @@ export class NativeUIService implements IUIService {
   }
 }
 
-//Set provider in,  angular-seed-advanced-master\nativescript\src\native.module.ts
+// Set provider in...
+// ie, \nativescript\src\native.module.ts
 import { NativeUIService } from './mobile/core/index';
 import { UIService } from './app/shared/core/services/ui.service';
 
@@ -33,8 +35,8 @@ import { UIService } from './app/shared/core/services/ui.service';
         { provide: UIService, useClass: NativeUIService },
 	
 
-
-//Define Web Specific Implementation in, angular-seed-advanced-master\src\client\web-uiservice.ts
+// Define Web Specific Implementation in...
+// ie, \src\client\web-uiservice.ts
 export class WebUIService  implements IUIService  {
   //Or use any other plugin/library
   public alert(message: string) {
@@ -44,9 +46,8 @@ export class WebUIService  implements IUIService  {
   }		
 }
 
-
-
-//Set provider in,  angular-seed-advanced-master\src\client\web.module.ts
+// Set provider in...
+// ie, \src\client\web.module.ts
 import { WebUIService} from './web-ui.service'
 import { UIService } from './app/shared/core/services/ui.service';
 
@@ -54,8 +55,7 @@ import { UIService } from './app/shared/core/services/ui.service';
     { provide: UIService, useClass: WebUIService },
 
 
-
-//usage
+// usage...
 import { UIService } from '../../shared/core/index';
 
 constructor(private ui: UIService)
