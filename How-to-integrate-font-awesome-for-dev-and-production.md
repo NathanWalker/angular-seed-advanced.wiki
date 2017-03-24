@@ -1,6 +1,7 @@
 No build task modifications are needed.
 
 1. `npm i angular2-fontawesome --save`
+  * https://github.com/travelist/angular2-fontawesome
 2. Reference `angular2-fontawesome` in tools/config/project.config.ts
 3. Add `Angular2FontawesomeModule` in `web.module.ts`
 4. Download font-awesome and place the scss files in `src/client/css/font-awesome/*` and the fonts in `src/client/assets/fonts/*`
