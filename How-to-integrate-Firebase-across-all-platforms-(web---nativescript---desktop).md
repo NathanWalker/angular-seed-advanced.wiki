@@ -61,14 +61,14 @@ Open your Firebase project at the [Google console](https://console.firebase.goog
 
 We will be using `your-folder` folder as an example here.
 
-## Add OpaqueToken to abstract underlying firebase dependency
+## Add InjectionToken to abstract underlying firebase dependency
 
 1. `src/client/app/shared/your-folder/index.ts` to contain the token
 
   ```
-  import {OpaqueToken} from '@angular/core';
+  import {InjectionToken} from '@angular/core';
 
-  export const FIREBASE: OpaqueToken = new OpaqueToken('firebase');
+  export const FIREBASE: InjectionToken = new InjectionToken('firebase');
   ```
 
 2. Create `NSDatabaseService` in `./nativescript/src/mobile/core/services/database.service.ts`:
